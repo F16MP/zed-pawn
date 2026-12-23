@@ -1,0 +1,13 @@
+id = "pawn"
+name = "Pawn"
+version = "0.1.0"
+schema_version = 1
+authors = ["zed-pawn contributors"]
+description = "Pawn language support for Zed: SA-MP and open.mp highlighting, symbol outline, and a pawncc compile task with clickable errors."
+repository = "https://github.com/F16MP/zed-pawn"
+
+# Zed fetches the grammar from git. Publish grammars/tree-sitter-pawn as its own
+# repository, then set these two values to that repository and a full commit SHA.
+[grammars.pawn]
+repository = "https://github.com/F16MP/tree-sitter-pawn"
+commit = "4f2cbccd32b98739c19af6b9c5fe653273fc2c60"

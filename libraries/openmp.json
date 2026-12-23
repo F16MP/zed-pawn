@@ -1,0 +1,11 @@
+{
+  "name": "open.mp",
+  "description": "open.mp symbols. Starter set: the SA-MP callbacks open.mp servers use most (these share names with samp.json, and this file wins while it is enabled) plus open.mp-only callbacks. Verify each entry against the open.mp documentation and extend it.",
+  "callbacks": [
+    "OnGameModeInit", "OnGameModeExit", "OnPlayerConnect", "OnPlayerDisconnect",
+    "OnPlayerSpawn", "OnPlayerDeath", "OnPlayerCommandText", "OnPlayerTakeDamage",
+    "OnPlayerGiveDamage", "OnPlayerClickPlayer", "OnDialogResponse",
+    "OnIncomingConnection", "OnPlayerClientInit"
+  ],
+  "natives": []
+}

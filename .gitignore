@@ -1,0 +1,24 @@
+# Server-specific library lists stay out of the repository.
+libraries/custom.json
+
+# Compiler output and build products
+*.amx
+*.amx.*
+/dist/
+
+# Python
+__pycache__/
+*.pyc
+
+# Grammar development (Node / tree-sitter CLI)
+grammars/tree-sitter-pawn/node_modules/
+grammars/tree-sitter-pawn/build/
+grammars/tree-sitter-pawn/target/
+grammars/tree-sitter-pawn/bindings/
+
+# Editors and OS files. Only the repository-root .zed folder is ignored,
+# so examples/.zed stays tracked.
+.DS_Store
+.vscode/
+.idea/
+/.zed/

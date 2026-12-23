@@ -1,0 +1,27 @@
+# Game-API highlight libraries.
+#
+# Each [[library]] points at a JSON dictionary in this folder.
+#   enabled = false   turns a library off without deleting it
+#   capture           suffix used for theme colours, e.g. function.builtin.samp
+#   A symbol listed by several enabled libraries is highlighted by the FIRST
+#   one in this file, so put the library you want to win at the top.
+#
+# After any change, run:  make highlights   (or python3 scripts/build_highlights.py)
+
+[[library]]
+id = "openmp"
+file = "openmp.json"
+capture = "openmp"
+enabled = true
+
+[[library]]
+id = "samp"
+file = "samp.json"
+capture = "samp"
+enabled = true
+
+[[library]]
+id = "custom"
+file = "custom.json"
+capture = "custom"
+enabled = true

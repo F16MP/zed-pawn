@@ -1,0 +1,16 @@
+{
+  "name": "Custom (example)",
+  "description": "Copy this file to custom.json (git-ignored) and list your own libraries here. This example covers Streamer, mysql R5 and YSI-style helpers. Delete whatever you do not use.",
+  "callbacks": [
+    "OnPlayerEnterDynamicArea", "OnPlayerLeaveDynamicArea", "OnPlayerPickUpDynamicPickup",
+    "OnPlayerEnterDynamicCP", "OnPlayerLeaveDynamicCP", "OnDynamicObjectMoved", "OnPlayerEditDynamicObject"
+  ],
+  "natives": [
+    "CreateDynamicObject", "DestroyDynamicObject", "CreateDynamicPickup", "DestroyDynamicPickup",
+    "CreateDynamicCP", "DestroyDynamicCP", "CreateDynamicRaceCP", "Streamer_Update",
+    "mysql_connect", "mysql_query", "mysql_tquery", "mysql_format", "mysql_close", "mysql_errno",
+    "cache_get_row_count", "cache_get_field_content", "cache_get_value_name", "cache_get_value_name_int",
+    "cache_get_value_name_float", "cache_save", "cache_delete", "cache_set_active",
+    "Dialog_Show", "Iter_Add", "Iter_Remove", "Iter_Count"
+  ]
+}

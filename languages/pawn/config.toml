@@ -1,0 +1,18 @@
+name = "Pawn"
+grammar = "pawn"
+# .inc is also used by other languages. If you need it for something else,
+# map it per language in Zed settings instead (see README, "Language detection").
+path_suffixes = ["pwn", "inc", "pawn"]
+line_comments = ["// "]
+block_comment = ["/* ", " */"]
+autoclose_before = ";:.,=}])>"
+brackets = [
+  { start = "{", end = "}", close = true, newline = true },
+  { start = "[", end = "]", close = true, newline = true },
+  { start = "(", end = ")", close = true, newline = true },
+  { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment"] },
+  { start = "'", end = "'", close = true, newline = false, not_in = ["string", "comment"] },
+  { start = "/*", end = " */", close = true, newline = false, not_in = ["string", "comment"] },
+]
+tab_size = 4
+hard_tabs = false
