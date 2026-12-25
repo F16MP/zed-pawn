@@ -3,8 +3,10 @@
 # Each [[library]] points at a JSON dictionary in this folder.
 #   enabled = false   turns a library off without deleting it
 #   capture           suffix used for theme colours, e.g. function.builtin.samp
-#   A symbol listed by several enabled libraries is highlighted by the FIRST
-#   one in this file, so put the library you want to win at the top.
+#
+# A symbol listed by several enabled libraries is highlighted by the FIRST one
+# in this file, so the order below is the priority order. open.mp comes first
+# because it is the most complete list; SA-MP names it shares then show as open.mp.
 #
 # After any change, run:  make highlights   (or python3 scripts/build_highlights.py)
 
@@ -18,6 +20,42 @@ enabled = true
 id = "samp"
 file = "samp.json"
 capture = "samp"
+enabled = true
+
+[[library]]
+id = "zcmd"
+file = "zcmd.json"
+capture = "zcmd"
+enabled = true
+
+[[library]]
+id = "pawncmd"
+file = "pawncmd.json"
+capture = "pawncmd"
+enabled = true
+
+[[library]]
+id = "ysi"
+file = "ysi.json"
+capture = "ysi"
+enabled = true
+
+[[library]]
+id = "streamer"
+file = "streamer.json"
+capture = "streamer"
+enabled = true
+
+[[library]]
+id = "sscanf"
+file = "sscanf.json"
+capture = "sscanf"
+enabled = true
+
+[[library]]
+id = "mysql"
+file = "mysql.json"
+capture = "mysql"
 enabled = true
 
 [[library]]

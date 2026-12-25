@@ -2,13 +2,61 @@
   {
     "label": "Pawn: compile active file",
     "command": "python3",
-    "args": ["scripts/pawncc_compile.py", "--root", "$ZED_WORKTREE_ROOT", "$ZED_FILE"],
+    "args": [
+      "tools/pawn_tools.py",
+      "compile",
+      "--root",
+      "$ZED_WORKTREE_ROOT",
+      "$ZED_FILE"
+    ],
     "cwd": "$ZED_WORKTREE_ROOT",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always",
     "reveal_target": "dock",
     "hide": "never",
-    "tags": ["pawn-compile"]
+    "tags": [
+      "pawn-compile"
+    ]
+  },
+  {
+    "label": "Pawn: compile (warnings are errors)",
+    "command": "python3",
+    "args": [
+      "tools/pawn_tools.py",
+      "compile",
+      "--root",
+      "$ZED_WORKTREE_ROOT",
+      "--werror",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "reveal_target": "dock",
+    "hide": "never",
+    "tags": [
+      "pawn-compile"
+    ]
+  },
+  {
+    "label": "Pawn: project report",
+    "command": "python3",
+    "args": [
+      "tools/pawn_tools.py",
+      "report",
+      "--root",
+      "$ZED_WORKTREE_ROOT"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": true,
+    "reveal": "always",
+    "reveal_target": "dock",
+    "hide": "never",
+    "tags": [
+      "pawn-report"
+    ]
   }
 ]

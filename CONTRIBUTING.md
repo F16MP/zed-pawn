@@ -1,147 +1,108 @@
 # Contributing to zed-pawn
 
-Thank you for your interest in contributing to **zed-pawn**! Contributions help improve Pawn language support in Zed and make the extension more useful for the SA-MP, open.mp, and Pawn communities.
+Thank you for contributing. This project provides Pawn support for Zed: a Tree-sitter grammar, highlighting and API dictionaries, and developer tools for `pawncc`.
 
-This repository contains three main components:
+## Repository layout
 
-- **Zed extension:** `extension.toml` and `languages/`
-- **Tree-sitter grammar:** `grammars/tree-sitter-pawn/`
-- **Supporting tools and data:** `libraries/`, `scripts/`, and `examples/`
+| Path | Purpose |
+|---|---|
+| `extension.toml` | Zed extension manifest and grammar source (`repository`, `rev`, `path`) |
+| `languages/pawn/` | Language configuration and queries. `highlights.scm` is generated |
+| `grammars/tree-sitter-pawn/` | Tree-sitter grammar: `grammar.js`, generated `src/`, package files |
+| `libraries/` | API dictionaries (JSON) and their priority order (`config.toml`) |
+| `snippets/` | Generated snippets for the enabled dictionaries |
+| `scripts/` | Generator, importers, project tool and sample checker |
+| `tests/samples/` | Pawn files used by `make test` |
+| `examples/` | Sample gamemodes and the Zed task configuration |
 
-Please follow the guidelines below when submitting changes.
+## Development setup
 
-## Development requirements
-
-Install the tools required for the area you plan to work on:
-
-- **Python 3.11 or newer** for the highlight generator.
-- **Python 3.8 or newer** for the compile helper.
-- **Node.js 18 or newer** when modifying the Tree-sitter grammar.
-- **Git** for version control.
-- **Zed** for testing the extension.
+- Python 3.11+ for the generator and importers.
+- Python 3.8+ for `pawn_tools.py`.
+- Node.js 18+ for grammar work and `make test`.
+- Zed, to check highlighting in the editor.
+- `make` is optional. Windows contributors can run the scripts directly.
 
 Before opening a pull request, run:
 
 ```bash
+make highlights
 make check
 ```
 
-This checks whether generated files are up to date. On Windows, run the relevant Python scripts directly if `make` is unavailable.
+`make check` fails when generated files are out of date, so run `make highlights` after changing any dictionary, `config.toml`, or the base query.
 
-## Adding or updating game-API symbols
+## Working on API dictionaries
 
-API symbols are maintained in JSON dictionaries under `libraries/`.
+Dictionaries live in `libraries/`. Each file has `name`, `callbacks`, and `natives` arrays. The `deprecated` array is optional and only used for open.mp.
 
-1. Edit the appropriate JSON file:
-   - `samp.json` for SA-MP symbols.
-   - `openmp.json` for open.mp symbols.
-   - A custom dictionary for project-specific or server-specific symbols.
-2. Use `custom.example.json` as a template when creating a local custom dictionary.
-3. Keep all entries as valid, plain Pawn identifiers. The generator rejects invalid names.
-4. Verify each symbol against an authoritative source:
-   - SA-MP Wiki for SA-MP symbols.
-   - Official open.mp documentation for open.mp symbols.
-   - The relevant include file for third-party or custom libraries.
-5. Mention the source used to verify the symbols in the pull request.
-6. Regenerate the highlighting and snippets:
+- **Generated dictionaries** (`openmp.json`, `streamer.json`, `ysi.json`, `sscanf.json`, `zcmd.json`, `pawncmd.json`) should be regenerated from their sources rather than edited by hand:
+  - open.mp: `python3 scripts/import_openmp_docs.py <web-repo>/frontend/docs/scripting`, using a clone of https://github.com/openmultiplayer/web
+  - other libraries: `python3 scripts/import_library.py <folder-with-inc-files> --name "Name" --out libraries/name.json`, with `--stock` and `--macros` where the API needs them
+- **Hand-maintained dictionaries** (`samp.json`, `mysql.json`) should only change with a source reference in the pull request.
+- Every name must be a plain Pawn identifier. The generator rejects anything else.
+- Verify names against the official documentation or the include file they come from.
 
-```bash
-make highlights
-```
+### Adding a new library
 
-Commit the updated `languages/pawn/highlights.scm` and `snippets/pawn.json` together with the JSON changes.
+1. Generate `libraries/<id>.json` with the importer, or write it by hand.
+2. Add a `[[library]]` entry to `libraries/config.toml`. Use a unique `capture` (lowercase letters, digits and underscores).
+3. Decide its priority. The first enabled library listed wins a shared name.
+4. If the library's include names should be recognized by `pawn_tools report` and compile hints, add it to `KNOWN_LIBRARIES` in `scripts/pawn_tools.py`. The `id` there must match the `id` in `config.toml`.
+5. Run `make highlights`, then `make test`.
 
-## Adding a library
+## Working on the grammar
 
-To add a new API dictionary:
+The grammar is in `grammars/tree-sitter-pawn/`.
 
-1. Create a JSON file in `libraries/` containing `name`, `callbacks`, and `natives` arrays.
-2. Add a corresponding `[[library]]` entry to `libraries/config.toml`.
-3. Assign a unique `capture` using lowercase letters, digits, and underscores.
-4. Place the entry in the desired order. When symbols overlap, the first enabled library takes priority.
-5. Regenerate the generated files:
+1. Install the CLI once: `cd grammars/tree-sitter-pawn && npm install`.
+2. Edit `grammar.js`.
+3. Regenerate the parser: `npx tree-sitter generate`. If generation reports a conflict, fix the precedence or add the listed rules to `conflicts`.
+4. Add a file to `tests/samples/` that exercises the construct, then run `make test` from the repository root. The test parses every sample, fails on `ERROR` or `MISSING` nodes, and runs every query in `languages/pawn/` against every sample.
+5. Commit the regenerated `src/` directory. Zed builds the parser from the repository, so an uncommitted `src/` breaks installation.
 
-```bash
-make highlights
-```
+Keep `highlights.base.scm` and the query files consistent with the grammar's node names. `make test` reports any query that names a node the grammar does not define.
 
-Include the source JSON, configuration changes, and generated files in the same commit or pull request.
+## Working on the project tool
 
-## Modifying the Tree-sitter grammar
+`scripts/pawn_tools.py` is copied into user projects, so it must use only the Python standard library and Python 3.8+ syntax. Test changes against a real `pawncc` build, and check:
 
-The Pawn grammar is located in `grammars/tree-sitter-pawn/`.
+- compiler search order and the `-i` include folders;
+- missing and backslash includes, including transitive includes and comments;
+- error, warning and fatal-error output, `--werror`, `--json`, and the no-compiler case.
 
-1. Edit `grammar.js`.
-2. Generate the parser:
+## Releasing
 
-```bash
-npx tree-sitter generate
-```
-
-3. If generation reports unresolved conflicts, review the relevant precedence rules or add the required rules to the `conflicts` array.
-4. Parse the example files:
-
-```bash
-npx tree-sitter parse ../../examples/samp_mode.pwn
-npx tree-sitter parse ../../examples/openmp_snippet.pwn
-```
-
-Neither example should produce `ERROR` or `MISSING` nodes.
-
-5. Validate the highlighting and other queries:
-
-```bash
-npx tree-sitter query ../../languages/pawn/highlights.scm <file>
-npx tree-sitter query ../../languages/pawn/outline.scm <file>
-npx tree-sitter query ../../languages/pawn/indents.scm <file>
-```
-
-Replace `<file>` with a Pawn source file. Query validation should not report undefined grammar nodes.
-
-6. When adding or changing grammar rules, add appropriate tests under `test/corpus/` and run:
-
-```bash
-npx tree-sitter test
-```
-
-7. Commit the generated `src/` directory. Zed builds the parser from the repository, so omitting generated parser files can prevent the extension from installing correctly.
+1. Update `version` in `extension.toml`.
+2. Run `make check` and `make test`.
+3. Commit everything, including `src/`.
+4. Pin `rev` in `extension.toml` to the full commit SHA instead of `main`, then commit.
+5. Tag the release.
 
 ## Code style
 
-Please keep changes consistent with the existing codebase:
+- Python: standard library only, type hints, and functions with a single clear purpose.
+- Scheme: `;;` for section comments, `;` for notes, two-space indentation for pattern bodies.
+- JSON: two-space indentation. Keep the entries of hand-maintained dictionaries in their existing order.
+- Keep generated files synchronized with their sources in the same commit.
 
-- Python scripts should use the standard library and type hints.
-- Use `;;` for Scheme section comments and `;` for notes.
-- Indent Scheme query patterns by two spaces.
-- Keep JSON dictionary entries alphabetical within each section unless their order has a specific meaning.
-- Avoid unrelated changes in the same pull request.
-- Keep generated files synchronized with their source files.
+## Pull requests
 
-## Pull request guidelines
-
-Before submitting a pull request:
-
-1. Make sure the change addresses a clear issue or improvement.
-2. Test the affected functionality.
-3. Run `make check` and resolve any failures.
-4. Include all required generated files.
-5. Describe what changed and why.
-6. Explain how the changes were tested.
-7. Include screenshots when they help demonstrate syntax-highlighting or editor changes.
-
-Please keep each pull request focused on one logical change. This makes reviews easier and helps maintain the project.
+- Keep each pull request to one logical change.
+- Describe what changed, why, and how you tested it. Attach a screenshot for highlighting changes.
+- Cite the source for any API names you add or change.
+- Make sure `make highlights`, `make check` and `make test` pass.
 
 ## Reporting issues
 
-When reporting a bug, include as much relevant information as possible:
+Include the following:
 
-- Your operating system.
-- Your Zed version.
-- The affected Pawn file extension (`.pwn`, `.pawn`, or `.inc`).
-- Steps to reproduce the issue.
-- Expected behavior and actual behavior.
-- Relevant error messages or screenshots, when available.
+- your operating system and Zed version;
+- the file extension involved (`.pwn`, `.pawn` or `.inc`);
+- the steps to reproduce the problem, with a minimal Pawn file if possible;
+- the expected and actual behaviour;
+- for compiler problems, the `pawncc` version and the output of `pawn_tools.py report --json`.
 
-For compiler-related issues, also include the `pawncc` version and relevant task configuration when possible.
+## License
 
-Thank you for helping improve **zed-pawn**!
+By contributing, you agree that your contributions are licensed under the MIT License.

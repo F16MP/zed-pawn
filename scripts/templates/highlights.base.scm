@@ -62,3 +62,6 @@
 
 ; ── Calls ────────────────────────────────────────────────────────────
 (call_expression function: (identifier) @function.call)
+
+; ── Tag overrides inside expressions: Float:0, bool:flag ─────────────
+(tag_cast_expression tag: (identifier) @type)

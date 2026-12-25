@@ -31,7 +31,9 @@ OUT_SNIPPETS = ROOT / "snippets" / "pawn.json"
 
 SYMBOL = re.compile(r"^[A-Za-z_@][A-Za-z0-9_@]*$")
 CAPTURE = re.compile(r"^[a-z][a-z0-9_]*$")
-KINDS = ("callbacks", "natives")
+# "deprecated" is processed first, so a deprecated function never also gets the plain native colour.
+KINDS = ("deprecated", "callbacks", "natives")
+ROLES = {"deprecated": "deprecated", "callbacks": "callback", "natives": "builtin"}
 
 
 class ConfigError(Exception):
@@ -45,6 +47,7 @@ class Library:
     capture: str
     callbacks: list[str] = field(default_factory=list)
     natives: list[str] = field(default_factory=list)
+    deprecated: list[str] = field(default_factory=list)
 
 
 def read_config() -> list[dict]:
@@ -102,8 +105,7 @@ def collect(libraries: list[Library]) -> tuple[list[tuple[Library, str, list[str
 
 
 def capture_name(lib: Library, kind: str) -> str:
-    role = "callback" if kind == "callbacks" else "builtin"
-    return f"@function.{role}.{lib.capture}"
+    return f"@function.{ROLES[kind]}.{lib.capture}"
 
 
 def render_pattern(capture: str, names: list[str]) -> str:
@@ -130,6 +132,8 @@ def render_highlights(groups: list[tuple[Library, str, list[str]]]) -> str:
 def build_snippets(groups: list[tuple[Library, str, list[str]]]) -> dict[str, dict]:
     snippets: dict[str, dict] = {}
     for lib, kind, names in groups:
+        if kind == "deprecated":
+            continue  # deprecated functions are not offered as completions
         for name in names:
             if kind == "callbacks":
                 body = [f"public {name}(${{1}})", "{", "\t$0", "\treturn 1;", "}"]
